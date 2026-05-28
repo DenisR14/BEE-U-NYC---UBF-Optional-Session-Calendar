@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Optional Sessions — BEE U NYC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --honey: #E8900A;
+      --honey-light: #FDF3E0;
+      --honey-dark: #B36A00;
+      --forest: #2D5016;
+      --forest-light: #EAF3DE;
+      --forest-mid: #639922;
+      --cream: #FDFAF4;
+      --warm-gray: #6B6560;
+      --border: rgba(0,0,0,0.1);
+      --text: #1A1714;
+      --text-muted: #6B6560;
+      --white: #ffffff;
+      --full-bg: #FFF8EC;
+      --full-text: #854F0B;
+      --reg-bg: #EAF3DE;
+      --reg-text: #2D5016;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--forest);
+      padding: 1.5rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .logo-hex {
+      width: 40px;
+      height: 40px;
+      background: var(--honey);
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .logo-hex span { font-size: 18px; }
+
+    header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 22px;
+      color: var(--white);
+      font-weight: 400;
+      letter-spacing: 0.01em;
+    }
+
+    header p {
+      font-size: 13px;
+      color: rgba(255,255,255,0.6);
+      margin-top: 1px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    .intro {
+      margin-bottom: 2rem;
+      padding: 1.25rem 1.5rem;
+      background: var(--white);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .intro h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 20px;
+      font-weight: 400;
+      margin-bottom: 6px;
+      color: var(--forest);
+    }
+
+    .intro p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .cal-card {
+      background: var(--white);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--forest);
+    }
+
+    .cal-nav h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 18px;
+      font-weight: 400;
+      color: var(--white);
+      letter-spacing: 0.02em;
+    }
+
+    .nav-btn {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 8px;
+      padding: 5px 12px;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      transition: background 0.15s;
+    }
+
+    .nav-btn:hover { background: rgba(255,255,255,0.25); }
+
+    .grid-labels {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      background: var(--honey-light);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .grid-labels span {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--honey-dark);
+      padding: 8px 0;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0;
+    }
+
+    .day-cell {
+      min-height: 80px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 6px;
+      background: var(--white);
+    }
+
+    .day-cell:nth-child(7n) { border-right: none; }
+    .day-cell.other-month { background: #FAFAF8; }
+
+    .day-cell.today { background: #FFFBF2; }
+
+    .day-num {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 3px;
+    }
+
+    .day-cell.today .day-num {
+      background: var(--honey);
+      color: var(--white);
+      border-radius: 50%;
+    }
+
+    .day-cell.other-month .day-num { color: #CCCCCC; }
+
+    .session-pill {
+      font-size: 10px;
+      border-radius: 4px;
+      padding: 2px 5px;
+      margin-top: 2px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border: none;
+      width: 100%;
+      text-align: left;
+      font-family: 'DM Sans', sans-serif;
+      transition: opacity 0.1s;
+    }
+
+    .session-pill:hover { opacity: 0.75; }
+    .session-pill.available { background: var(--forest-light); color: var(--forest); }
+    .session-pill.full { background: var(--full-bg); color: var(--full-text); }
+    .session-pill.registered { background: var(--honey-light); color: var(--honey-dark); }
+
+    .cal-footer {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 12px 1.25rem;
+      border-top: 1px solid var(--border);
+      background: #FAFAF8;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .loading-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      font-size: 14px;
+      color: var(--text-muted);
+      min-height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--border);
+      border-top-color: var(--honey);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 1rem;
+    }
+
+    .modal {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 1.75rem;
+      width: 100%;
+      max-width: 360px;
+      animation: slideUp 0.2s ease;
+    }
+
+    @keyframes slideUp { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    .modal-session-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 20px;
+      font-weight: 400;
+      color: var(--forest);
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+
+    .badge.available { background: var(--forest-light); color: var(--forest); }
+    .badge.full { background: var(--full-bg); color: var(--full-text); }
+    .badge.registered { background: var(--honey-light); color: var(--honey-dark); }
+
+    .modal-meta {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 2;
+      margin-bottom: 14px;
+    }
+
+    .modal-meta i { font-size: 15px; vertical-align: -2px; margin-right: 6px; color: var(--honey); }
+
+    .spots-label { font-size: 12px; color: var(--text-muted); margin-bottom: 5px; }
+
+    .spots-bar {
+      height: 5px;
+      background: #F0EDE8;
+      border-radius: 3px;
+      margin-bottom: 1.25rem;
+      overflow: hidden;
+    }
+
+    .spots-fill { height: 100%; border-radius: 3px; transition: width 0.3s; }
+    .spots-fill.green { background: var(--forest-mid); }
+    .spots-fill.amber { background: var(--honey); }
+    .spots-fill.red { background: #E24B4A; }
+
+    .form-group { margin-bottom: 12px; }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      background: var(--cream);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .form-group input:focus { border-color: var(--honey); }
+
+    .modal-actions { display: flex; gap: 8px; margin-top: 1rem; }
+
+    .btn-primary {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      background: var(--forest);
+      color: var(--white);
+      font-size: 14px;
+      cursor: pointer;
+      font-weight: 500;
+      font-family: 'DM Sans', sans-serif;
+      transition: background 0.15s;
+    }
+
+    .btn-primary:hover { background: #1e3a0f; }
+
+    .btn-primary:disabled {
+      background: #E0DDD8;
+      color: #AAA;
+      cursor: not-allowed;
+    }
+
+    .btn-cancel {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: none;
+      font-size: 14px;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .btn-cancel:hover { background: var(--cream); }
+
+    .btn-unregister {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #E2B8B8;
+      background: none;
+      color: #993C1D;
+      font-size: 14px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .btn-unregister:hover { background: #FFF0EE; }
+
+    .success-msg {
+      font-size: 13px;
+      color: var(--forest);
+      background: var(--forest-light);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+
+    .error-msg {
+      font-size: 13px;
+      color: #993C1D;
+      background: #FAECE7;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 500px) {
+      header { padding: 1rem; }
+      .container { padding: 1rem 0.75rem 3rem; }
+      .day-cell { min-height: 58px; padding: 4px; }
+      .session-pill { font-size: 9px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-hex"><span>🐝</span></div>
+  <div>
+    <h1>BEE U NYC</h1>
+    <p>Optional Session Registration</p>
+  </div>
+</header>
+
+<div class="container">
+  <div class="intro">
+    <h2>Browse & reserve a spot</h2>
+    <p>Select any available session below to register. You'll receive a confirmation email once your spot is reserved. Sessions are limited to 6 participants.</p>
+  </div>
+
+  <div class="cal-card">
+    <div class="cal-nav">
+      <button class="nav-btn" onclick="changeMonth(-1)">← prev</button>
+      <h2 id="month-label"></h2>
+      <button class="nav-btn" onclick="changeMonth(1)">next →</button>
+    </div>
+    <div class="grid-labels">
+      <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+    </div>
+    <div id="cal-grid-wrap">
+      <div class="loading-state"><span class="spinner"></span> Loading sessions...</div>
+    </div>
+    <div class="cal-footer">
+      <div class="legend-item"><div class="legend-dot" style="background:#EAF3DE;border:1px solid #639922;"></div> Available</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#FFF8EC;border:1px solid #BA7517;"></div> Full</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#FDF3E0;border:1px solid #E8900A;"></div> Registered</div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal" style="display:none;" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyT2AQd_pODVkdyTYlqipFxqbik-SpchQ8yEOK35Xde2iG7tgSRc3FEBMPlJCZOT2aozg/exec";
+
+  const today = new Date();
+  let viewYear = today.getFullYear();
+  let viewMonth = today.getMonth();
+  let sessions = [];
+  let myRegistrations = new Set();
+
+  function dateKey(d) { return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; }
+  function sessionDateKey(dateStr) { const d = new Date(dateStr + 'T00:00:00'); return dateKey(d); }
+  function getStatus(s) {
+    if (myRegistrations.has(s.id)) return 'registered';
+    if (s.spotsLeft <= 0) return 'full';
+    return 'available';
+  }
+
+  function loadSessions() {
+    window._sessionCallback = function(data) {
+      if (data && data.sessions) {
+        sessions = data.sessions;
+        renderCalendar();
+      } else {
+        document.getElementById('cal-grid-wrap').innerHTML = '<div class="loading-state">Could not load sessions. Please try refreshing the page.</div>';
+      }
+    };
+    const s = document.createElement('script');
+    s.src = SCRIPT_URL + '?callback=_sessionCallback';
+    s.onerror = () => {
+      document.getElementById('cal-grid-wrap').innerHTML = '<div class="loading-state">Could not load sessions. Please try refreshing the page.</div>';
+    };
+    document.head.appendChild(s);
+  }
+
+  function renderCalendar() {
+    document.getElementById('month-label').textContent = new Date(viewYear, viewMonth).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    const wrap = document.getElementById('cal-grid-wrap');
+    wrap.innerHTML = '';
+    const grid = document.createElement('div');
+    grid.className = 'cal-grid';
+    wrap.appendChild(grid);
+
+    const first = new Date(viewYear, viewMonth, 1).getDay();
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    const daysInPrev = new Date(viewYear, viewMonth, 0).getDate();
+    const sessionMap = {};
+    sessions.forEach(s => {
+      const k = sessionDateKey(s.date);
+      if (!sessionMap[k]) sessionMap[k] = [];
+      sessionMap[k].push(s);
+    });
+    const cells = Math.ceil((first + daysInMonth) / 7) * 7;
+
+    for (let i = 0; i < cells; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'day-cell';
+      let day, isOther = false;
+      if (i < first) { day = daysInPrev - first + i + 1; isOther = true; }
+      else if (i >= first + daysInMonth) { day = i - first - daysInMonth + 1; isOther = true; }
+      else { day = i - first + 1; }
+      if (isOther) cell.classList.add('other-month');
+      const cellDate = isOther ? null : new Date(viewYear, viewMonth, day);
+      if (cellDate && dateKey(cellDate) === dateKey(today)) cell.classList.add('today');
+      const numEl = document.createElement('div');
+      numEl.className = 'day-num';
+      numEl.textContent = day;
+      cell.appendChild(numEl);
+      if (cellDate) {
+        const daySessions = sessionMap[dateKey(cellDate)] || [];
+        daySessions.slice(0, 2).forEach(s => {
+          const pill = document.createElement('button');
+          pill.className = `session-pill ${getStatus(s)}`;
+          pill.textContent = s.title;
+          pill.onclick = () => openModal(s.id);
+          cell.appendChild(pill);
+        });
+        if (daySessions.length > 2) {
+          const more = document.createElement('div');
+          more.style.cssText = 'font-size:10px;color:#AAA;margin-top:2px;padding-left:2px;';
+          more.textContent = `+${daySessions.length - 2} more`;
+          cell.appendChild(more);
+        }
+      }
+      grid.appendChild(cell);
+    }
+  }
+
+  function openModal(id) {
+    const s = sessions.find(x => x.id === id);
+    if (!s) return;
+    const status = getStatus(s);
+    const taken = s.registered;
+    const max = s.maxSpots;
+    const pct = Math.round((taken / max) * 100);
+    const fillClass = pct >= 100 ? 'red' : pct >= 60 ? 'amber' : 'green';
+    const d = new Date(s.date + 'T00:00:00');
+    const dateStr = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+
+    let actionHtml = '';
+    if (status === 'registered') {
+      actionHtml = `
+        <div class="success-msg">You're registered. A confirmation email was sent to you.</div>
+        <div class="modal-actions">
+          <button class="btn-unregister" onclick="unregister(${id})">Cancel my spot</button>
+          <button class="btn-cancel" onclick="closeModal()">Close</button>
+        </div>`;
+    } else if (status === 'full') {
+      actionHtml = `<div class="modal-actions"><button class="btn-primary" disabled>Session full</button><button class="btn-cancel" onclick="closeModal()">Close</button></div>`;
+    } else {
+      actionHtml = `
+        <div class="form-group"><label>Your name</label><input id="reg-name" type="text" placeholder="First and last name" /></div>
+        <div class="form-group"><label>Email</label><input id="reg-email" type="email" placeholder="your@email.com" /></div>
+        <div class="modal-actions">
+          <button class="btn-primary" id="reg-btn" onclick="register(${id})">Reserve my spot</button>
+          <button class="btn-cancel" onclick="closeModal()">Close</button>
+        </div>
+        <div id="reg-msg"></div>`;
+    }
+
+    document.getElementById('modal-content').innerHTML = `
+      <p class="modal-session-title">${s.title}</p>
+      <div><span class="badge ${status}">${status === 'registered' ? '✓ Registered' : status === 'full' ? 'Session full' : 'Spots available'}</span></div>
+      <div class="modal-meta">
+        <i class="ti ti-calendar" aria-hidden="true"></i>${dateStr}<br>
+        <i class="ti ti-clock" aria-hidden="true"></i>${s.time} &nbsp;·&nbsp; ${s.duration}<br>
+        <i class="ti ti-map-pin" aria-hidden="true"></i>${s.location}
+      </div>
+      <div class="spots-label">${taken} of ${max} spots filled</div>
+      <div class="spots-bar"><div class="spots-fill ${fillClass}" style="width:${Math.min(pct,100)}%"></div></div>
+      ${actionHtml}
+    `;
+    document.getElementById('modal').style.display = 'flex';
+  }
+
+  async function register(id) {
+    const s = sessions.find(x => x.id === id);
+    const name = document.getElementById('reg-name').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const msgEl = document.getElementById('reg-msg');
+    const btn = document.getElementById('reg-btn');
+    if (!name || !email) { msgEl.innerHTML = '<div class="error-msg">Please fill in your name and email.</div>'; return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msgEl.innerHTML = '<div class="error-msg">Please enter a valid email address.</div>'; return; }
+    btn.disabled = true;
+    btn.textContent = 'Reserving...';
+    msgEl.innerHTML = '';
+    const payload = { name, email, sessionTitle: s.title, sessionDate: s.date, sessionTime: s.time, location: s.location };
+    try {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      myRegistrations.add(id);
+      s.registered = (s.registered || 0) + 1;
+      s.spotsLeft = Math.max(0, s.spotsLeft - 1);
+      closeModal();
+      renderCalendar();
+      setTimeout(() => openModal(id), 50);
+    } catch (err) {
+      msgEl.innerHTML = '<div class="error-msg">Something went wrong. Please try again or email us directly.</div>';
+      btn.disabled = false;
+      btn.textContent = 'Reserve my spot';
+    }
+  }
+
+  function unregister(id) {
+    myRegistrations.delete(id);
+    const s = sessions.find(x => x.id === id);
+    if (s) { s.registered = Math.max(0, (s.registered || 1) - 1); s.spotsLeft = (s.spotsLeft || 0) + 1; }
+    closeModal();
+    renderCalendar();
+  }
+
+  function closeModal() { document.getElementById('modal').style.display = 'none'; }
+
+  function changeMonth(dir) {
+    viewMonth += dir;
+    if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+    if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+    if (sessions.length > 0) renderCalendar();
+    else document.getElementById('month-label').textContent = new Date(viewYear, viewMonth).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  }
+
+  document.getElementById('month-label').textContent = new Date(viewYear, viewMonth).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  loadSessions();
+</script>
+</body>
+</html>
