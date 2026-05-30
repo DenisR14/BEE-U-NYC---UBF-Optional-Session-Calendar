@@ -493,7 +493,25 @@
     return 'available';
   }
 
-  function loadSessions() {
+  async function loadSessions() {
+    try {
+      const res = await fetch(SCRIPT_URL + '?t=' + Date.now(), {
+        method: 'GET',
+        mode: 'cors',
+      });
+      const data = await res.json();
+      if (data && data.sessions) {
+        sessions = data.sessions;
+        renderCalendar();
+      } else {
+        loadViaScript();
+      }
+    } catch (err) {
+      loadViaScript();
+    }
+  }
+
+  function loadViaScript() {
     window._sessionCallback = function(data) {
       if (data && data.sessions) {
         sessions = data.sessions;
@@ -503,7 +521,7 @@
       }
     };
     const s = document.createElement('script');
-    s.src = SCRIPT_URL + '?callback=_sessionCallback';
+    s.src = SCRIPT_URL + '?callback=_sessionCallback&t=' + Date.now();
     s.onerror = () => {
       document.getElementById('cal-grid-wrap').innerHTML = '<div class="loading-state">Could not load sessions. Please try refreshing the page.</div>';
     };
