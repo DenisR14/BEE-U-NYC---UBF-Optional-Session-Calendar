@@ -494,24 +494,32 @@
   }
 
   async function loadSessions() {
+    // Try direct fetch first
     try {
-      const res = await fetch(SCRIPT_URL + '?t=' + Date.now(), {
-        method: 'GET',
-        mode: 'cors',
-      });
-      const data = await res.json();
+      const res = await fetch(SCRIPT_URL + '?t=' + Date.now());
+      const text = await res.text();
+      const data = JSON.parse(text);
       if (data && data.sessions) {
         sessions = data.sessions;
         renderCalendar();
-      } else {
-        loadViaScript();
+        return;
       }
-    } catch (err) {
-      loadViaScript();
-    }
-  }
+    } catch (e1) {}
 
-  function loadViaScript() {
+    // Try via allorigins proxy (works on mobile browsers)
+    try {
+      const proxyUrl = 'https://api.allorigins.win/get?url=' + encodeURIComponent(SCRIPT_URL + '?t=' + Date.now());
+      const res = await fetch(proxyUrl);
+      const wrapper = await res.json();
+      const data = JSON.parse(wrapper.contents);
+      if (data && data.sessions) {
+        sessions = data.sessions;
+        renderCalendar();
+        return;
+      }
+    } catch (e2) {}
+
+    // Final fallback: JSONP script tag
     window._sessionCallback = function(data) {
       if (data && data.sessions) {
         sessions = data.sessions;
