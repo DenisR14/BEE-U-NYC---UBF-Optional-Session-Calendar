@@ -493,12 +493,12 @@
   let viewYear = today.getFullYear();
   let viewMonth = today.getMonth();
   let sessions = [];
-  let myRegistrations = new Set();
+  let myRegistrations = new Map(); // id -> email
 
   function dateKey(d) { return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; }
   function sessionDateKey(dateStr) { const d = new Date(dateStr + 'T00:00:00'); return dateKey(d); }
   function getStatus(s) {
-    if (myRegistrations.has(s.id)) return 'registered';
+    if (myRegistrations.has(s.id)) return 'registered'; // Map.has works same as Set.has
     if (s.spotsLeft <= 0) return 'full';
     return 'available';
   }
@@ -657,6 +657,8 @@
     btn.disabled = true;
     btn.textContent = 'Reserving...';
     msgEl.innerHTML = '';
+    // Store email so we can use it for unregistration
+    s._myEmail = email;
     const payload = { name, email, sessionTitle: s.title, sessionDate: s.date, sessionTime: s.time, location: s.location };
     try {
       await fetch(SCRIPT_URL, {
@@ -665,11 +667,12 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      myRegistrations.add(id);
+      myRegistrations.set(id, email);
       s.registered = (s.registered || 0) + 1;
       s.spotsLeft = Math.max(0, s.spotsLeft - 1);
       closeModal();
-      renderCalendar();
+      // Reload sessions from Sheet to get accurate counts
+      await reloadSessions();
       setTimeout(() => openModal(id), 50);
     } catch (err) {
       msgEl.innerHTML = '<div class="error-msg">Something went wrong. Please try again or email us directly.</div>';
@@ -678,11 +681,40 @@
     }
   }
 
-  function unregister(id) {
-    myRegistrations.delete(id);
+  async function unregister(id) {
     const s = sessions.find(x => x.id === id);
-    if (s) { s.registered = Math.max(0, (s.registered || 1) - 1); s.spotsLeft = (s.spotsLeft || 0) + 1; }
+    const email = myRegistrations.get(id);
+    if (!email || !s) { closeModal(); return; }
+    try {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'unregister', email, sessionTitle: s.title, sessionDate: s.date }),
+      });
+    } catch (err) {}
+    myRegistrations.delete(id);
+    s.registered = Math.max(0, (s.registered || 1) - 1);
+    s.spotsLeft = (s.spotsLeft || 0) + 1;
     closeModal();
+    await reloadSessions();
+  }
+
+  async function reloadSessions() {
+    try {
+      const res = await fetch(SCRIPT_URL + '?t=' + Date.now());
+      const text = await res.text();
+      const data = JSON.parse(text);
+      if (data && data.sessions) {
+        // Preserve local registration state
+        data.sessions.forEach(s => {
+          if (myRegistrations.has(s.id)) {
+            s.spotsLeft = Math.max(0, s.spotsLeft);
+          }
+        });
+        sessions = data.sessions;
+      }
+    } catch (e) {}
     renderCalendar();
   }
 
