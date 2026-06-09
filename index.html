@@ -646,6 +646,47 @@
     document.getElementById('modal').style.display = 'flex';
   }
 
+  async function postToScript(payload) {
+    // Try direct fetch with CORS first
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      return data;
+    } catch (e) {}
+    // Fallback: no-cors (can't read response but request goes through)
+    try {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+    } catch (e) {}
+    return { success: true, fallback: true };
+  }
+
+  async function reloadSessions() {
+    try {
+      const res = await fetch(SCRIPT_URL + '?t=' + Date.now());
+      const text = await res.text();
+      const data = JSON.parse(text);
+      if (data && data.sessions) {
+        data.sessions.forEach(s => {
+          const email = myRegistrations.get(s.id);
+          if (email) s._myEmail = email;
+        });
+        sessions = data.sessions;
+      }
+    } catch (e) {
+      // silently keep existing sessions if reload fails
+    }
+    renderCalendar();
+  }
+
   async function register(id) {
     const s = sessions.find(x => x.id === id);
     const name = document.getElementById('reg-name').value.trim();
@@ -657,23 +698,28 @@
     btn.disabled = true;
     btn.textContent = 'Reserving...';
     msgEl.innerHTML = '';
-    // Store email so we can use it for unregistration
-    s._myEmail = email;
     const payload = { name, email, sessionTitle: s.title, sessionDate: s.date, sessionTime: s.time, location: s.location };
     try {
-      await fetch(SCRIPT_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
+      const result = await postToScript(payload);
+      if (result && result.full) {
+        msgEl.innerHTML = '<div class="error-msg">Sorry, this session just filled up.</div>';
+        btn.disabled = false;
+        btn.textContent = 'Reserve my spot';
+        await reloadSessions();
+        return;
+      }
+      if (result && result.duplicate) {
+        msgEl.innerHTML = '<div class="error-msg">This email is already registered for this session.</div>';
+        btn.disabled = false;
+        btn.textContent = 'Reserve my spot';
+        return;
+      }
       myRegistrations.set(id, email);
       s.registered = (s.registered || 0) + 1;
       s.spotsLeft = Math.max(0, s.spotsLeft - 1);
       closeModal();
-      // Reload sessions from Sheet to get accurate counts
       await reloadSessions();
-      setTimeout(() => openModal(id), 50);
+      setTimeout(() => openModal(id), 100);
     } catch (err) {
       msgEl.innerHTML = '<div class="error-msg">Something went wrong. Please try again or email us directly.</div>';
       btn.disabled = false;
@@ -685,37 +731,10 @@
     const s = sessions.find(x => x.id === id);
     const email = myRegistrations.get(id);
     if (!email || !s) { closeModal(); return; }
-    try {
-      await fetch(SCRIPT_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'unregister', email, sessionTitle: s.title, sessionDate: s.date }),
-      });
-    } catch (err) {}
+    await postToScript({ action: 'unregister', email, sessionTitle: s.title, sessionDate: s.date });
     myRegistrations.delete(id);
-    s.registered = Math.max(0, (s.registered || 1) - 1);
-    s.spotsLeft = (s.spotsLeft || 0) + 1;
     closeModal();
     await reloadSessions();
-  }
-
-  async function reloadSessions() {
-    try {
-      const res = await fetch(SCRIPT_URL + '?t=' + Date.now());
-      const text = await res.text();
-      const data = JSON.parse(text);
-      if (data && data.sessions) {
-        // Preserve local registration state
-        data.sessions.forEach(s => {
-          if (myRegistrations.has(s.id)) {
-            s.spotsLeft = Math.max(0, s.spotsLeft);
-          }
-        });
-        sessions = data.sessions;
-      }
-    } catch (e) {}
-    renderCalendar();
   }
 
   function closeModal() { document.getElementById('modal').style.display = 'none'; }
